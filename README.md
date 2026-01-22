@@ -23,8 +23,8 @@ The pipeline samples CPU, memory, disk, and network metrics on a schedule, expos
 ## Screenshots
 Grafana dashboards shown below are sample views created from the included provisioning files. They illustrate a real-time overview of system health and a separate view focused on model forecasts.
 
-![Grafana dashboard - metrics](screenshots/Screenshot-1.png)
-![Grafana dashboard - forecasts](screenshots/Screenshot-2.png)
+![Grafana dashboard - metrics](screenshots/screenshot_1.png)
+![Grafana dashboard - forecasts](screenshots/screenshot_2.png)
 
 ## Grafana dashboard
 Dashboards are auto-provisioned when the Docker stack starts, so there is nothing to import manually.
