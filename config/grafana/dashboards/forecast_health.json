@@ -1,0 +1,305 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": false,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "graphTooltip": 0,
+  "id": null,
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "description": "Live CPU utilization from the host (last 1 hour, 10s aggregation). Use this to confirm collection is running and to spot short bursts or sustained load.",
+      "targets": [
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_metrics\" and r._field == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU Utilization (Live)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "description": "Live memory utilization from the host (last 1 hour, 10s aggregation). Helpful for tracking gradual pressure, leaks, or sudden spikes.",
+      "targets": [
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_metrics\" and r._field == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")",
+          "refId": "A"
+        }
+      ],
+      "title": "Memory Utilization (Live)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "description": "CPU actuals over the last 30 minutes with model forecasts projected 15 minutes ahead. Forecast lines include Linear, GBoost, CNN, LSTM, ARIMA, and TFT.",
+      "targets": [
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_metrics\" and r._field == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"actual\")",
+          "refId": "A"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"linear_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"linear\")",
+          "refId": "B"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"gboost_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"gboost\")",
+          "refId": "C"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"cnn_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"cnn\")",
+          "refId": "D"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"lstm_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"lstm\")",
+          "refId": "E"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"arima_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"arima\")",
+          "refId": "F"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"tft_forecast\" and r.metric == \"cpu_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"tft\")",
+          "refId": "G"
+        }
+      ],
+      "title": "CPU Forecasts (Next 15 Minutes)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "description": "Memory actuals over the last 30 minutes with model forecasts projected 15 minutes ahead. Forecast lines include Linear, GBoost, CNN, LSTM, ARIMA, and TFT.",
+      "targets": [
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_metrics\" and r._field == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"actual\")",
+          "refId": "A"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"linear_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"linear\")",
+          "refId": "B"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"gboost_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"gboost\")",
+          "refId": "C"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"cnn_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"cnn\")",
+          "refId": "D"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"lstm_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"lstm\")",
+          "refId": "E"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"arima_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"arima\")",
+          "refId": "F"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_forecast\" and r._field == \"tft_forecast\" and r.metric == \"memory_percent\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"tft\")",
+          "refId": "G"
+        }
+      ],
+      "title": "Memory Forecasts (Next 15 Minutes)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+            "options": "anomaly_flag.*"
+          },
+          "properties": [
+            {
+              "id": "custom.drawStyle",
+              "value": "points"
+            },
+            {
+              "id": "custom.lineWidth",
+              "value": 0
+            },
+            {
+              "id": "custom.pointSize",
+              "value": 6
+            },
+            {
+              "id": "custom.showPoints",
+              "value": "always"
+            },
+            {
+              "id": "custom.fillOpacity",
+              "value": 0
+            },
+            {
+              "id": "custom.gradientMode",
+              "value": "none"
+            }
+          ]
+        }
+      ]
+      },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull"],
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "description": "CPU anomaly score (z-score) and anomaly flags. Flags are rendered as points (no line) when the z-score exceeds the threshold.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 2,
+      "targets": [
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_anomaly\" and r._field == \"anomaly_score\" and r.metric == \"cpu_percent\")\n  |> yield(name: \"score\")",
+          "refId": "A"
+        },
+        {
+          "query": "from(bucket: \"server_health\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pc_anomaly\" and r._field == \"anomaly_flag\" and r.metric == \"cpu_percent\")\n  |> filter(fn: (r) => r._value == 1.0)\n  |> yield(name: \"flag\")",
+          "refId": "B"
+        }
+      ],
+      "title": "CPU Anomaly Score and Flags",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["server-health", "forecasting", "realtime"],
+  "refresh": "5s",
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-30m",
+    "to": "now+15m"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Server Health Forecasting",
+  "uid": "server-health-forecast",
+  "version": 1
+}
